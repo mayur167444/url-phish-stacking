@@ -29,4 +29,6 @@ def cache_stats(request: Request):
 
 @router.post("/dns-cache/clear")
 def cache_clear(request: Request):
+    if getattr(request.app.state, "public_demo", False):
+        raise HTTPException(403, "Disabled in the public demo")
     return {"cleared": request.app.state.dns_cache.clear()}

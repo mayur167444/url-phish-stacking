@@ -27,6 +27,8 @@ def get_scan(scan_id: int, request: Request):
 
 @router.delete("/scans/{scan_id}")
 def delete_scan(scan_id: int, request: Request):
+    if getattr(request.app.state, "public_demo", False):
+        raise HTTPException(403, "Disabled in the public demo")
     if not request.app.state.store.delete(scan_id):
         raise HTTPException(404, "Scan not found")
     return {"deleted": scan_id}
@@ -34,6 +36,8 @@ def delete_scan(scan_id: int, request: Request):
 
 @router.get("/export/scans.csv")
 def export_scans(request: Request):
+    if getattr(request.app.state, "public_demo", False):
+        raise HTTPException(403, "CSV export is disabled in the public demo")
     body = to_csv(request.app.state.store.all_rows(), COLUMNS)
     return Response(body, media_type="text/csv",
                     headers={"Content-Disposition": 'attachment; filename="scans.csv"'})

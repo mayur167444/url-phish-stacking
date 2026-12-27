@@ -27,6 +27,11 @@ def run_scan(request, url, mode, enable_whois):
 
 @router.post("", response_model=AnalyzeResponse)
 def analyze(body: AnalyzeRequest, request: Request):
+    if getattr(request.app.state, "public_demo", False):
+        if body.mode != "url_only" or body.enable_whois:
+            raise HTTPException(
+                403, "Only url_only mode without WHOIS is enabled in the public demo"
+            )
     try:
         return run_scan(request, body.url, body.mode, body.enable_whois)
     except URLError as exc:
@@ -57,6 +62,8 @@ def read_urls(data):
 
 @router.post("/batch")
 def analyze_batch(request: Request, file: UploadFile = File(...), mode: Mode = "url_only"):
+    if getattr(request.app.state, "public_demo", False):
+        raise HTTPException(403, "Batch CSV upload is disabled in the public demo")
     data = file.file.read(config.MAX_CSV_BYTES + 1)
     if len(data) > config.MAX_CSV_BYTES:
         raise HTTPException(413, "File is larger than 5 MB")

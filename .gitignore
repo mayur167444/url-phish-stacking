@@ -13,6 +13,9 @@ data/*.db*
 
 models/*
 !models/.gitkeep
+!models/model_url_only.joblib
+!models/feature_schema.json
+!models/metrics.json
 
 reports/figures/*.png
 
