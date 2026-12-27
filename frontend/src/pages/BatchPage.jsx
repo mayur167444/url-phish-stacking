@@ -6,7 +6,7 @@ import { Verdict } from "../components/RiskMeter.jsx";
 const TEMPLATE = "url\nhttps://www.gitam.edu/\nhxxp://login-verify[.]test/account\n";
 const COLORS = { Authentic: "bg-safe", Suspicious: "bg-warn", Phishing: "bg-bad", Invalid: "bg-muted" };
 
-export default function BatchPage() {
+export default function BatchPage({ health }) {
   const [file, setFile] = useState(null);
   const [mode, setMode] = useState("url_only");
   const [data, setData] = useState(null);
@@ -14,6 +14,8 @@ export default function BatchPage() {
   const [sort, setSort] = useState("row");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const isDemo = Boolean(health?.public_demo);
 
   async function upload() {
     setBusy(true);
@@ -36,13 +38,19 @@ export default function BatchPage() {
     <div className="space-y-3">
       <div className="panel space-y-2">
         <p className="text-muted">CSV with a column named url. Up to 500 rows and 5 MB.</p>
+        {isDemo && (
+          <p className="text-muted text-xs">
+            Batch CSV upload is disabled in the public demo. Download the template and run locally for batch scans.
+          </p>
+        )}
         <div className="flex gap-2 flex-wrap items-center">
-          <input type="file" accept=".csv" className="field" onChange={(e) => setFile(e.target.files[0])} />
-          <select className="field" value={mode} onChange={(e) => setMode(e.target.value)}>
+          <input type="file" accept=".csv" className="field" disabled={isDemo}
+            onChange={(e) => setFile(e.target.files[0])} />
+          <select className="field" value={mode} disabled={isDemo} onChange={(e) => setMode(e.target.value)}>
             <option value="url_only">URL only</option>
             <option value="url_dns">URL + DNS (slower)</option>
           </select>
-          <button className="btn" disabled={!file || busy} onClick={upload}>
+          <button className="btn" disabled={isDemo || !file || busy} onClick={upload}>
             {busy ? "Scoring..." : "Upload and check"}
           </button>
           <button className="btn" onClick={() => saveText("template.csv", TEMPLATE)}>Sample template</button>

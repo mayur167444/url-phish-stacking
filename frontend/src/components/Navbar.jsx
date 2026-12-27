@@ -9,7 +9,7 @@ export default function Navbar({ page, health }) {
   let status = "API not reachable";
   if (health) {
     status = health.loaded_modes.length
-      ? `models: ${health.loaded_modes.join(", ")}`
+      ? `models: ${health.loaded_modes.join(", ")}${health.public_demo ? " (demo)" : ""}`
       : "Model not trained yet";
   }
   return (

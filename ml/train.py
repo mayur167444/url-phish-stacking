@@ -197,8 +197,12 @@ def train_mode(mode, args):
     groups = df["registrable_domain"].astype(str).to_numpy()
     print(f"[{mode}] extracting features for {len(df)} URLs")
     X = build_matrix(df["url"].tolist(), mode, dns_frame=df)
-    if "scheme_confounded" in df.columns and df["scheme_confounded"].max() == 1:
-        print("Scheme presence differs by class in this data, so is_https is not used.")
+    y_arr = np.asarray(y)
+    r0 = float(X["is_https"].to_numpy()[y_arr == 0].mean()) if (y_arr == 0).any() else 0.0
+    r1 = float(X["is_https"].to_numpy()[y_arr == 1].mean()) if (y_arr == 1).any() else 0.0
+    scheme_skewed = abs(r1 - r0) > 0.05 or (max(r0, r1) >= 0.02 and max(r0, r1) / max(min(r0, r1), 1e-6) >= 3.0)
+    if ("scheme_confounded" in df.columns and df["scheme_confounded"].max() == 1) or scheme_skewed:
+        print(f"Scheme presence differs by class (benign {r0:.1%}, phishing {r1:.1%}), so is_https is not used.")
         X["is_https"] = 0.0
 
     notes = []

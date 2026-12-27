@@ -10,7 +10,7 @@ const SAMPLES = [
   ["hxxps://sbi-kyc-update[.]test/netbanking/confirm", "made up"],
 ];
 
-export default function ScanPage() {
+export default function ScanPage({ health }) {
   const [url, setUrl] = useState("");
   const [mode, setMode] = useState("url_only");
   const [whois, setWhois] = useState(false);
@@ -18,13 +18,17 @@ export default function ScanPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const isDemo = Boolean(health?.public_demo);
+  const activeMode = isDemo ? "url_only" : mode;
+  const allowWhois = !isDemo && activeMode === "url_dns";
+
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
     setError("");
     setResult(null);
     try {
-      setResult(await analyze(url, mode, whois && mode === "url_dns"));
+      setResult(await analyze(url, activeMode, allowWhois && whois));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -43,19 +47,28 @@ export default function ScanPage() {
             {busy ? "Checking..." : "Check URL"}
           </button>
         </div>
-        <div className="flex gap-4 flex-wrap">
-          {[["url_only", "URL only"], ["url_dns", "URL + DNS"]].map(([value, label]) => (
-            <label key={value} className="flex gap-1">
-              <input type="radio" checked={mode === value} onChange={() => setMode(value)} />
-              {label}
-            </label>
-          ))}
-          <label className={`flex gap-1 ${mode !== "url_dns" ? "text-muted" : ""}`}>
-            <input type="checkbox" checked={whois} disabled={mode !== "url_dns"}
+        <div className="flex gap-4 flex-wrap items-center">
+          {[["url_only", "URL only"], ["url_dns", "URL + DNS"]].map(([value, label]) => {
+            const disabled = isDemo && value === "url_dns";
+            return (
+              <label key={value} className={`flex gap-1 items-center ${disabled ? "text-muted" : ""}`}>
+                <input type="radio" checked={activeMode === value} disabled={disabled}
+                  onChange={() => setMode(value)} />
+                {label}{disabled ? " (local only)" : ""}
+              </label>
+            );
+          })}
+          <label className={`flex gap-1 items-center ${!allowWhois ? "text-muted" : ""}`}>
+            <input type="checkbox" checked={allowWhois && whois} disabled={!allowWhois}
               onChange={(e) => setWhois(e.target.checked)} />
             Include WHOIS
           </label>
         </div>
+        {isDemo && (
+          <p className="text-muted text-xs">
+            Public demo: URL-only mode enabled (DNS, WHOIS, and Batch CSV work locally).
+          </p>
+        )}
         <div className="flex flex-wrap gap-2 text-xs">
           {SAMPLES.map(([sample, kind]) => (
             <button type="button" key={sample} className="btn mono" onClick={() => setUrl(sample)}>

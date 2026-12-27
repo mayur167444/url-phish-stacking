@@ -37,7 +37,7 @@ export default function App() {
             Model not trained yet. Run <code className="mono">python -m ml.train</code>, then restart the API.
           </p>
         )}
-        <View />
+        <View health={health} />
       </main>
     </>
   );

@@ -11,7 +11,8 @@ def health(request: Request):
     return {"status": "ok", "loaded_modes": list(predictor.bundles),
             "schema_version": SCHEMA["version"],
             "is_synthetic_smoke_test": predictor.is_synthetic,
-            "dns_cache_rows": request.app.state.dns_cache.stats()["rows"]}
+            "dns_cache_rows": request.app.state.dns_cache.stats()["rows"],
+            "public_demo": bool(getattr(request.app.state, "public_demo", False))}
 
 
 @router.get("/metrics")

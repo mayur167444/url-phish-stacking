@@ -178,7 +178,25 @@ The dashboard marks these results as synthetic.
   edit distances.
 - Attackers can read the features and design around them.
 - Scores depend heavily on where the training data came from.
-- The API has no login. Run it on your own machine only.
+- The API has no login. In hosted demo mode (`PUBLIC_DEMO=true`), DNS lookups,
+  WHOIS, batch CSV upload, and cache clearing are disabled.
+- `is_https` is zeroed during training when scheme presence differs strongly by
+  class (`ml/train.py`). In `data/processed/urls.csv`, ~0.45% of benign URLs vs
+  ~7.06% of phishing URLs use `https://`, which previously made HTTPS alone
+  inflate scores (e.g., `github.com/login` scored 77 before the fix).
+- In `url_only` mode, `low` (`0.030`) targets ~97% validation recall, so clean
+  low-scoring URLs (e.g., `gitam.edu` at 5, `github.com/login` at 15) can still
+  display `Suspicious`. Read the score alongside model probabilities and top features.
+- Long or symbol-heavy legitimate URLs (e.g., Wikipedia articles) can still score
+  high in `url_only` mode without DNS or reputation data.
+
+## Live demo
+
+- Frontend: https://url-phish-stacking.vercel.app
+- Backend API: https://url-phish-stacking.onrender.com
+- Note: Free-tier Render instances spin down after inactivity, so the first scan
+  can take ~30–60 seconds. The public demo runs `url_only` mode without WHOIS;
+  run locally for `url_dns`, WHOIS, and Batch CSV.
 
 ## Known rough edges / next steps
 
