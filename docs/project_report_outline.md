@@ -77,7 +77,19 @@ Run `python -m ml.report_table` after training. It replaces the block below with
 the values from `models/metrics.json`.
 
 <!-- results:start -->
-Model not trained yet.
+Mode `url_only`, urls.csv, 30000 train / 10001 validation / 9999 test rows.
+
+| Model | accuracy | precision | recall | f1 | roc_auc | pr_auc | fpr | brier |
+|---|---|---|---|---|---|---|---|---|
+| logreg | 0.8422 | 0.6292 | 0.2075 | 0.3121 | 0.8488 | 0.5370 | 0.0255 | 0.1855 |
+| rf | 0.9229 | 0.8570 | 0.6638 | 0.7481 | 0.9524 | 0.8663 | 0.0231 | 0.0699 |
+| xgb | 0.9361 | 0.8735 | 0.7362 | 0.7990 | 0.9533 | 0.8819 | 0.0222 | 0.0577 |
+| lgbm | 0.9378 | 0.8801 | 0.7403 | 0.8042 | 0.9514 | 0.8836 | 0.0210 | 0.0586 |
+| voting | 0.9371 | 0.8848 | 0.7304 | 0.8003 | 0.9576 | 0.8832 | 0.0198 | 0.0581 |
+| stacking | 0.9356 | 0.8793 | 0.7264 | 0.7956 | 0.9571 | 0.8803 | 0.0208 | 0.0504 |
+
+- domain_grouped: F1 0.7956, ROC-AUC 0.9571
+- random_stratified: F1 0.8546, ROC-AUC 0.9762
 <!-- results:end -->
 
 Figures to include from `reports/figures/`: ROC, precision-recall, confusion
