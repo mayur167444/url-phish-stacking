@@ -2,9 +2,7 @@
 
 Stacking Ensemble Machine Learning based phishing detection.
 
-B.Tech CSE capstone, 6th semester, Cybersecurity Engineering, Row 271.
-Mayur Deveedutta Maharana, GITAM Deemed to be University, Hyderabad.
-Faculty guide: kmohamme@gitam.edu (EmpID 600548).
+A local defensive tool with a FastAPI backend, SQLite scan history, and a React dashboard.
 
 Blacklists only know URLs someone has already reported. This project scores a URL
 from its text, and optionally its DNS records, so a new phishing URL can still be
@@ -127,7 +125,7 @@ curl -s -X POST localhost:8000/api/analyze \
   -H 'Content-Type: application/json' \
   -d '{"url":"hxxp://sbi-kyc-update[.]test/netbanking/confirm","mode":"url_only"}'
 
-printf 'url\nhttps://www.gitam.edu/\n' > urls.csv
+printf 'url\nhttps://www.example.com/\n' > urls.csv
 curl -s -X POST 'localhost:8000/api/analyze/batch?mode=url_only' -F 'file=@urls.csv'
 
 curl -s 'localhost:8000/api/scans?limit=10&verdict=Phishing'
@@ -192,5 +190,5 @@ The dashboard marks these results as synthetic.
 
 ## Disclaimer
 
-This is coursework for defensive study. It can be wrong in both directions, so do
+This is an educational tool for defensive study. It can be wrong in both directions, so do
 not rely on it as the only check before entering a password or paying someone.
